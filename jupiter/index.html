@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07121f">
+<meta name="description" content="地球一年绕太阳一周，为什么木卫互掩约六年才迎来一季？拖动 NASA/JPL 星历，对比一次和三次穿过木星赤道面的两季。">
+<meta property="og:title" content="木卫互掩，为什么约 6 年一季？">
+<meta property="og:description" content="同一季里，地球能三次穿过木星赤道面。重看 2015 年春天相隔仅 23 天的两次穿越。">
+<title>木卫互掩，为什么约 6 年一季？ · OpenSites</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23f8deb1'/%3E%3Cpath stroke='%23af6543' stroke-width='4' d='M3 10h26M2 20h28M7 26h18'/%3E%3Cellipse cx='22' cy='21' rx='5' ry='3' fill='%23cc4328'/%3E%3C/svg%3E">
+<script defer src="./heights.js"></script>
+<script defer src="./planets.js"></script>
+<script defer src="./main.js"></script>
+</head>
+<body>
+<header class="top shell">
+  <a class="brand" href="./" aria-label="OpenSites 天文">
+    <svg viewBox="0 0 46 34" width="42" height="32" aria-hidden="true"><circle cx="22" cy="17" r="12" fill="#f9d59f"/><path d="M12 12h20m-21 7h22m-19 6h16" stroke="#a96036" stroke-width="2.5"/><ellipse cx="27" cy="20" rx="3.8" ry="2" fill="#913d27"/><circle cx="3" cy="17" r="1.6" fill="currentColor"/><circle cx="42" cy="17" r="2.2" fill="currentColor"/></svg>
+    OpenSites <span class="divider"></span><span class="brand-note">天文</span>
+  </a>
+  <nav><a class="top-link" href="#moons">两种现象</a><a class="top-link" href="#data">数据与方法</a>
+  <button id="share" class="plain"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M8 11v-1a5 5 0 0 1 5-5h7m-4-4 4 4-4 4M5 8H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h15a2 2 0 0 0 2-2v-7"/></svg><span id="shareText" role="status">复制当前链接</span></button></nav>
+</header>
+<main class="shell">
+  <section class="intro">
+    <h1>木卫互掩，为什么约 <em>6 年</em>一季？</h1>
+    <p>木星每 11.86 年绕太阳一周，赤道面两次扫过太阳。地球每年绕日一周，有时能在同一季里穿过这个面三次。</p>
+  </section>
+  <noscript>请在浏览器中启用 JavaScript 来拖动时间轴。</noscript>
+  <section aria-label="木星赤道面与地球轨道的互动星历" class="explorer">
+    <div class="switchbar">
+      <div class="tabs" role="group" aria-label="选择时间范围">
+        <button data-mode="long">20 年全景</button>
+        <button data-mode="triple">2014–15 <b>三次</b></button>
+        <button data-mode="detail">放大后两次</button>
+        <button data-mode="single">2026–27 <b>一次</b></button>
+      </div>
+      <div class="datebox"><span id="date"></span><small>UTC</small></div>
+    </div>
+    <div class="observatory">
+      <div id="space"><canvas id="spaceCanvas" role="img" aria-label="沿木星赤道面侧看，木星在左，右侧的地球绕太阳公转。水平虚线为赤道面。"></canvas>
+        <span class="orient">北 ↑</span>
+        <span class="note">侧视示意 · 竖向放大</span>
+      </div>
+      <div class="readings">
+        <span class="readTitle">距木星赤道面的高度</span>
+        <span class="key blue"><i></i>地球 <strong id="earthH"></strong></span>
+        <span class="key gold"><i></i>太阳 <strong id="sunH"></strong></span>
+        <span class="unit">单位　万公里</span>
+      </div>
+      <div id="plot">
+        <canvas id="curve" role="img" aria-label="高度随时间的变化。蓝色实线是地球，金色虚线是太阳。曲线与零线的交点表示穿过木星赤道面。"></canvas>
+        <input type="range" id="time" min="0" max="1" step="any" aria-label="拖动日期，方向键可逐日调整">
+      </div>
+      <div class="timeline">
+        <button id="play" aria-label="播放" class="control"><svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="M4 2L16 9 4 16Z"/></svg><span>播放</span></button>
+        <div class="prevnext">
+          <button id="prev" aria-label="前一天" title="前一天">−1 天</button>
+          <button id="next" aria-label="后一天" title="后一天">+1 天</button>
+        </div>
+        <div class="hint">拖动曲线查看任意一天</div>
+        <button id="reset" class="plain" aria-label="返回本视图初始日期">复位</button>
+      </div>
+    </div>
+    <div class="below">
+      <div class="events" id="events"></div>
+      <p id="observation"></p>
+    </div>
+  </section>
+  <section class="explain">
+    <div class="chapter"><span>01</span> 两个时间尺度</div>
+    <h2>地球每年都绕一圈，却未必能穿过赤道面</h2>
+    <div class="columns">
+      <div><h3 class="gold">约 4,200 万公里</h3><p>从木星看，太阳在赤道面南北两侧缓慢移动。木星与太阳的平均距离约为 5.2 天文单位，木星赤道面与其公转轨道面约成 3.13°，太阳沿赤道面法线方向的起伏幅度约为 4,200 万公里。</p></div>
+      <div><h3 class="blue">约 580 万公里</h3><p>地球绕太阳公转，轨道面与木星赤道面约成 2.22°。沿同一方向看，地球每年只能在太阳的高度上再上下移动约 580 万公里。太阳离赤道面太远时，地球整圈都在同一侧。</p></div>
+    </div>
+    <p class="takeaway">到了木星春分或秋分附近，太阳的高度接近零。地球绕日运动有时会加快穿越，有时又把地球带回原来的一侧。等太阳移得更远，地球便随它第三次越过赤道面。</p>
+  </section>
+  <section id="moons" class="explain">
+    <div class="chapter"><span>02</span> 从地球看</div>
+    <h2>穿过一次，为什么能看见许多次互掩？</h2>
+    <p>四颗伽利略卫星绕木星一周只需 1.77 到 16.69 天。卫星的圆面有一定宽度，各自的轨道面也略有不同。在视线贴近轨道面的数月里，不同卫星可以反复对齐。</p>
+    <div class="pair">
+      <div class="pairLegend"><div class="tabs" role="group" aria-label="选择现象">
+        <button data-kind="occ" aria-pressed="true">互掩</button><button data-kind="ecl" aria-pressed="false">互食</button>
+      </div><span id="cause">地球视线被挡住</span></div>
+      <canvas id="moonsCanvas" role="img" aria-label="两颗卫星相遇时的空间关系和地球所见"></canvas>
+      <div class="phase"><label for="offset">接近</label><input type="range" id="offset" min="-100" max="100" value="0" aria-label="两颗卫星相遇的进程"><label for="offset">远离</label></div>
+      <p id="phenomenon"></p>
+    </div>
+    <p class="caption">拖动滑块观察一次相遇。此处为独立的几何演示，不对应上方的星历日期。</p>
+  </section>
+  <details id="data">
+    <summary>数据、计算方法与局限</summary>
+    <div class="methods">
+      <p>上图采用 <a href="https://ssd.jpl.nasa.gov/horizons/">NASA/JPL Horizons</a> 的地心（399）及木星中心（599）相对太阳（10）的几何位置。使用 ICRF 坐标和 UTC 日期，取同一时刻的位置，不含光行时。木星北极方向来自 <a href="https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc">NAIF 的 IAU 自转模型</a>。</p>
+      <p>设北极单位向量为 n，地球与木星的日心位置为 r<sub>E</sub>、r<sub>J</sub>。太阳高度为 −n · r<sub>J</sub>，地球高度为 n · (r<sub>E</sub> − r<sub>J</sub>)。高度为正表示在木星赤道面以北。曲线取每四天一个样本做三次插值，过零日期标到天，均为近似值。侧视图以木星赤道面为基准，竖向按相对高度绘制，各视图采用不同的比例。天体尺寸和水平间距为示意。地球轨道线取一年内的绕日投影。</p>
+      <p>视角随时间的变化会受光行时影响，几何穿越与地球收到光的时间可以不同。曲线的交点只表示天体中心经过木星赤道面，不能直接用来预报某一场互掩或互食。请参看<a href="https://www.imcce.fr/recherche/campagnes-observations/phemus/phemu">巴黎天文台的木卫互掩互食观测计划</a>和<a href="https://promenade.imcce.fr/en/pages3/365.html">现象说明</a>。</p>
+      <p><a href="./prepare.py">星历数据生成程序</a>　·　<a href="https://github.com/zxiaohan97/OpenSites/tree/main/jupiter">网页源码</a></p>
+    </div>
+  </details>
+</main>
+<footer class="shell">OpenSites　 /　木卫互掩与互食 <a href="#">回到顶部 ↑</a></footer>
+</body></html>
